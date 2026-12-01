@@ -1,5 +1,4 @@
-using system;
-
-public interface IAyarlanabilir{
+public interface IAyarlanabilir
+{
     void Ayarla(int deger);
 }

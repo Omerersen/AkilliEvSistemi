@@ -20,7 +20,7 @@ public abstract class Cihaz
 
     public virtual string BilgiGetir()
     {
-        string durum = AcikMi ? "Açık" : "Kapalı" ;
-        return $"Kimlik: {Kimlik} | Ad: {Ad} | Durum: {durum}"
+        string durum = AcikMi ? "Açık" : "Kapalı";
+        return $"Kimlik: {Kimlik} | Ad: {Ad} | Durum: {durum}";
     }
 }

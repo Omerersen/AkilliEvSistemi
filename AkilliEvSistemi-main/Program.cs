@@ -6,9 +6,9 @@ public class Program
     static void Main(string[] args)
     {
         List<Cihaz> cihazlar = new List<Cihaz>();
-        cihazlar.Add(new Cihaz(1, "Salon Lambasi", CihazTuru.Lamba));
-        cihazlar.Add(new Cihaz(2, "Salon Klimasi", CihazTuru.Klima));
-        cihazlar.Add(new Cihaz(3, "Ev Guvenligi", CihazTuru.GuvenlikSistemi));
+        cihazlar.Add(new Lamba(1, "Salon Lambasi"));
+        cihazlar.Add(new Klima(2, "Salon Klimasi"));
+        cihazlar.Add(new GuvenlikSistemi(3, "Ev Guvenligi"));
 
         while (true)
         {
@@ -27,6 +27,7 @@ public class Program
                 case "2": CihazEkle(cihazlar); break;
                 case "3": CihazDurumDegistir(cihazlar, true); break;
                 case "4": CihazDurumDegistir(cihazlar, false); break;
+                case "5": CihazAyarla(cihazlar); break;
                 case "0":
                 case null: return;
                 default: Console.WriteLine("Gecersiz secim!"); break;
@@ -79,12 +80,13 @@ public class Program
             Console.WriteLine("Gecersiz cihaz turu!");
             return;
         }
-        Cihaz yeniCihaz = turSecimi switch{
-            1 => new Lamba(kimlik, ad) ,
-            2 => new Klima(kimlik, ad) ,
-            3 => new GuvenlikSistemi(kimlik, ad) ,
+        Cihaz yeniCihaz = tur switch
+        {
+            1 => new Lamba(kimlik, ad),
+            2 => new Klima(kimlik, ad),
+            3 => new GuvenlikSistemi(kimlik, ad),
             _ => throw new ArgumentException("Geçersiz tür")
-        }
+        };
         cihazlar.Add(yeniCihaz);
         Console.WriteLine("Cihaz basariyla eklendi.");
     }
@@ -112,6 +114,62 @@ public class Program
         {
             cihaz.Kapat();
             Console.WriteLine("Cihaz kapatildi.");
+        }
+    }
+
+    static void CihazAyarla(List<Cihaz> cihazlar)
+    {
+        Console.Write("Cihaz kimligi: ");
+        if (!int.TryParse(Console.ReadLine(), out int kimlik))
+        {
+            Console.WriteLine("Gecersiz kimlik!");
+            return;
+        }
+        Cihaz? cihaz = CihazBul(cihazlar, kimlik);
+        if (cihaz == null)
+        {
+            Console.WriteLine("Cihaz bulunamadi!");
+            return;
+        }
+        if (cihaz is not IAyarlanabilir ayarlanabilir)
+        {
+            Console.WriteLine("Bu cihaz ayarlanabilir degildir!");
+            return;
+        }
+        if (!cihaz.AcikMi)
+        {
+            Console.WriteLine("Kapali bir cihaz ayarlanamaz! Once cihazi aciniz.");
+            return;
+        }
+
+        if (cihaz is Lamba)
+        {
+            Console.Write("Yeni parlaklik degeri (1-100): ");
+        }
+        else if (cihaz is Klima)
+        {
+            Console.Write("Yeni hedef sicaklik (16-30): ");
+        }
+        else
+        {
+            Console.Write("Yeni ayar degeri: ");
+        }
+
+        if (!int.TryParse(Console.ReadLine(), out int deger))
+        {
+            Console.WriteLine("Gecersiz deger! Mevcut ayar degistirilmedi.");
+            return;
+        }
+
+        try
+        {
+            ayarlanabilir.Ayarla(deger);
+            Console.WriteLine("Cihaz basariyla ayarlandi.");
+            Console.WriteLine(cihaz.BilgiGetir());
+        }
+        catch (ArgumentOutOfRangeException ex)
+        {
+            Console.WriteLine($"Hata: {ex.Message} Mevcut ayar degistirilmedi.");
         }
     }
 }
