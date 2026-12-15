@@ -4,6 +4,6 @@
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <!-- Alt klasörler kendi .csproj dosyalarına sahip ayrı projelerdir; kök projeye dahil edilmemeli. -->
-    <DefaultItemExcludes>$(DefaultItemExcludes);Hafta3/**;Hafta4/**;AkilliEvSistemi-main/**</DefaultItemExcludes>
+    <DefaultItemExcludes>$(DefaultItemExcludes);Hafta3/**;Hafta4/**;FinalSurum/**;AkilliEvSistemi-main/**</DefaultItemExcludes>
   </PropertyGroup>
 </Project>
