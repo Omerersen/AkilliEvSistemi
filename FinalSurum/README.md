@@ -1,12 +1,12 @@
 # Akıllı Ev Cihaz Yönetim Sistemi — Final Sürüm (v1.0)
 
-Nesne Yönelimli Programlama dersi lab projesinin final sürümüdür. Bu klasör, Hafta 4 çalışmasının kopyasıdır ve 4 haftada geliştirilen tüm özellikleri içerir.
+Bu proje, Nesne Yönelimli Programlama dersi kapsamında hazırlanan lab çalışmasının final sürümüdür. Klasördeki kod Hafta 4 sürümünden alınmıştır ve dört hafta boyunca eklenen bütün özellikleri kapsar.
 
 ## 1. Projenin Amacı
 
-Bir akıllı evdeki cihazları (lamba, klima, güvenlik sistemi) tek bir C# konsol uygulamasından yönetmek. Kullanıcı cihaz ekleyebilir, açıp kapatabilir ve ayarlarını değiştirebilir. Birden fazla işlemi tek seferde yapan otomasyon senaryolarını çalıştırabilir ve yapılan işlemlerin geçmişini görebilir.
+Projede, bir evdeki akıllı cihazların (lamba, klima, güvenlik sistemi) C# ile yazılmış bir konsol uygulaması üzerinden yönetilmesi hedeflenmiştir. Kullanıcı yeni cihaz ekleyebilir, cihazları açıp kapatabilir ve ayarlarını değiştirebilir. Ayrıca birkaç işlemi tek adımda yapan otomasyon senaryoları çalıştırılabilir ve geçmişte yapılan işlemler görüntülenebilir.
 
-Asıl amaç, bu uygulamayı geliştirirken OOP kavramlarını ve SOLID prensiplerini uygulamalı olarak kullanmaktır.
+Projenin asıl amacı, OOP kavramlarını ve SOLID prensiplerini gerçek bir uygulama üzerinde pratik etmektir.
 
 ## 2. Temel Özellikler
 
@@ -25,7 +25,7 @@ Asıl amaç, bu uygulamayı geliştirirken OOP kavramlarını ve SOLID prensiple
   | Evden Çıkış | Kapatılır | Kapatılır | Açılır |
   | Gece | Kapatılır | Açılır, 22 °C'ye ayarlanır | Açılır |
 
-- **İşlem geçmişi:** Ekleme, açma, kapatma, ayarlama ve senaryo işlemleri tarih ve saatle birlikte `islem_gecmisi.txt` dosyasına yazılır. Yeni kayıtlar dosyanın sonuna eklenir; bu yüzden program kapatılıp açıldığında eski kayıtlar korunur. Geçmiş menüden görüntülenebilir.
+- **İşlem geçmişi:** Ekleme, açma, kapatma, ayarlama ve senaryo işlemleri tarih-saat bilgisiyle `islem_gecmisi.txt` dosyasına kaydedilir. Kayıtlar dosyanın sonuna eklendiği için program yeniden başlatıldığında eski kayıtlar silinmez. Geçmiş, menüdeki 7. seçenekle görüntülenebilir.
 
 ### Menü
 
@@ -76,9 +76,9 @@ cd FinalSurum
 dotnet run
 ```
 
-Program açıldığında örnek olarak üç cihaz eklenir: Salon Lambası (1), Salon Kliması (2), Güvenlik Sistemi (3). İşlem geçmişi, programın çalıştırıldığı klasördeki `islem_gecmisi.txt` dosyasına yazılır.
+Program başlatıldığında denemeye hazır olması için üç örnek cihaz otomatik eklenir: Salon Lambası (1), Salon Kliması (2) ve Güvenlik Sistemi (3). İşlem geçmişi dosyası (`islem_gecmisi.txt`), programın çalıştırıldığı klasörde oluşturulur.
 
-## Dosya Yapısı
+## 6. Dosya Yapısı
 
 ```
 FinalSurum/
