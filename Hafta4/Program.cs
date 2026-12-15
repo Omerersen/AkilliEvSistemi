@@ -1,16 +1,25 @@
 using System;
+using System.Collections.Generic;
 
-// Hafta 3: Program artık yalnızca menüyü yönetir.
+// Hafta 4: Program menüyü yönetir; senaryoları ISenaryo arayüzü üzerinden çalıştırır.
 // Kullanıcıdan girdi alır, CihazYoneticisi'ni çağırır ve sonucu ekrana yazar.
 public class Program
 {
     static void Main(string[] args)
     {
-        // Hangi bildirim servisinin kullanılacağına burada karar verilir.
+        // Hangi bildirim servisinin ve kayıt yönteminin kullanılacağına burada karar verilir.
         // SMS'e geçmek istersek yalnızca bu satır değişir:
         //   IBildirimServisi bildirimServisi = new SmsBildirimServisi();
         IBildirimServisi bildirimServisi = new KonsolBildirimServisi();
-        CihazYoneticisi yonetici = new CihazYoneticisi(bildirimServisi);
+        IKayitServisi kayitServisi = new DosyaKayitServisi("islem_gecmisi.txt");
+        CihazYoneticisi yonetici = new CihazYoneticisi(bildirimServisi, kayitServisi);
+
+        // Yeni senaryo eklemek için yalnızca bu listeye eklemek yeterlidir.
+        List<ISenaryo> senaryolar = new List<ISenaryo>
+        {
+            new EvdenCikisSenaryosu(),
+            new GeceSenaryosu()
+        };
 
         yonetici.CihazEkle(new Lamba(1, "Salon Lambasi"));
         yonetici.CihazEkle(new Klima(2, "Salon Klimasi"));
@@ -20,10 +29,12 @@ public class Program
         {
             Console.WriteLine("\n--- AKILLI EV SISTEMI ---");
             Console.WriteLine("1 - Cihazlari Listele");
-            Console.WriteLine("2 - Yeni Cihaz Ekle");
+            Console.WriteLine("2 - Cihaz Ekle");
             Console.WriteLine("3 - Cihaz Ac");
             Console.WriteLine("4 - Cihaz Kapat");
             Console.WriteLine("5 - Cihaz Ayarla");
+            Console.WriteLine("6 - Senaryo Calistir");
+            Console.WriteLine("7 - Islem Gecmisini Goster");
             Console.WriteLine("0 - Cikis");
             Console.Write("Seciminiz: ");
             string? secim = Console.ReadLine();
@@ -34,6 +45,8 @@ public class Program
                 case "3": CihazAc(yonetici); break;
                 case "4": CihazKapat(yonetici); break;
                 case "5": CihazAyarla(yonetici); break;
+                case "6": SenaryoCalistir(yonetici, senaryolar); break;
+                case "7": IslemGecmisiniGoster(yonetici); break;
                 case "0":
                 case null: return;
                 default: Console.WriteLine("Gecersiz secim!"); break;
@@ -143,6 +156,37 @@ public class Program
         SonucuYaz(sonuc);
         if (sonuc.Basarili)
             Console.WriteLine(cihaz.BilgiGetir());
+    }
+
+    static void SenaryoCalistir(CihazYoneticisi yonetici, List<ISenaryo> senaryolar)
+    {
+        Console.WriteLine("Mevcut senaryolar:");
+        for (int i = 0; i < senaryolar.Count; i++)
+            Console.WriteLine($"{i + 1} - {senaryolar[i].Ad}");
+        Console.Write("Senaryo secimi: ");
+
+        if (!int.TryParse(Console.ReadLine(), out int secim) || secim < 1 || secim > senaryolar.Count)
+        {
+            Console.WriteLine("Gecersiz senaryo secimi!");
+            return;
+        }
+
+        // Program hangi senaryo olduğunu bilmez; yalnızca ISenaryo üzerinden çalıştırır.
+        ISenaryo senaryo = senaryolar[secim - 1];
+        SonucuYaz(yonetici.SenaryoCalistir(senaryo));
+    }
+
+    static void IslemGecmisiniGoster(CihazYoneticisi yonetici)
+    {
+        var kayitlar = yonetici.IslemGecmisiniGetir();
+        if (kayitlar.Count == 0)
+        {
+            Console.WriteLine("Henuz kayit bulunmamaktadir.");
+            return;
+        }
+        Console.WriteLine("--- ISLEM GECMISI ---");
+        foreach (string kayit in kayitlar)
+            Console.WriteLine(kayit);
     }
 
     // Yardımcı metotlar

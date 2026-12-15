@@ -1,84 +1,90 @@
-# Akıllı Ev Cihaz Yönetim Sistemi — Hafta 3
+# Akıllı Ev Cihaz Yönetim Sistemi — Hafta 4
 
-Nesne Yönelimli Programlama – 3. hafta lab ödevi: **Bildirim Sistemi**.
+Nesne Yönelimli Programlama – 4. hafta lab ödevi: **Otomasyon Senaryoları ve Final Sürüm**.
 
-Hafta 2'deki tüm özellikler (cihaz ekleme, listeleme, açma, kapatma ve lamba/klima ayarlama) korunmuştur. Bu hafta, cihaz yönetimi `Program` sınıfından alınıp `CihazYoneticisi` sınıfına taşındı ve başarılı her işlemden sonra bildirim gönderen bir yapı eklendi.
+Hafta 3'teki tüm özellikler (cihaz ekleme, listeleme, açma, kapatma, ayarlama ve bildirimler) korunmuştur. Bu hafta iki şey eklendi:
 
-Örnek bildirimler:
+1. **Otomasyon senaryoları:** Birden fazla işlemi tek seferde yapan hazır senaryolar (`ISenaryo`).
+2. **İşlem geçmişi:** Önemli işlemler `islem_gecmisi.txt` dosyasına kaydedilir ve menüden görüntülenebilir.
+
+## Menü
 
 ```
-[BILDIRIM] Salon Lambasi acildi.
-[BILDIRIM] Salon Klimasi 22 dereceye ayarlandi.
-[BILDIRIM] Guvenlik Sistemi kapatildi.
+1 - Cihazlari Listele
+2 - Cihaz Ekle
+3 - Cihaz Ac
+4 - Cihaz Kapat
+5 - Cihaz Ayarla
+6 - Senaryo Calistir
+7 - Islem Gecmisini Goster
+0 - Cikis
 ```
+
+## Senaryolar
+
+| Senaryo | Lambalar | Klimalar | Güvenlik Sistemi |
+|---|---|---|---|
+| **Evden Çıkış** | Kapatılır | Kapatılır | Açılır |
+| **Gece** | Kapatılır | Açılır ve 22 °C'ye ayarlanır | Açılır |
+
+Zaten istenen durumda olan cihazlara dokunulmaz (örneğin kapalı lamba tekrar kapatılmaz), böylece gereksiz bildirim ve kayıt oluşmaz.
+
+## İşlem Geçmişi
+
+Şu işlemler başarılı olduğunda dosyaya yazılır: cihaz ekleme, açma, kapatma, ayarlama ve senaryo çalıştırma. Örnek:
+
+```
+2026-12-15 11:27:08 | Senaryo calistirildi: Gece
+2026-12-15 11:27:08 | Cihaz acildi: Salon Klimasi (Kimlik: 2)
+2026-12-15 11:27:08 | Cihaz ayarlandi: Salon Klimasi 22 dereceye ayarlandi.
+```
+
+Yeni kayıtlar dosyanın **sonuna eklenir** (`File.AppendAllText`); program yeniden başlatıldığında önceki kayıtlar silinmez. Dosya, programın çalıştırıldığı klasörde oluşturulur. Dosyaya yazılamazsa program çökmez, yalnızca uyarı gösterir.
 
 ## Dosyalar
 
 | Dosya | Görevi |
 |---|---|
-| `Program.cs` | Yalnızca menüyü yönetir: kullanıcıdan girdi alır, `CihazYoneticisi`'ni çağırır, sonucu ekrana yazar. |
-| `CihazYoneticisi.cs` | Cihaz listesini tutar; ekleme, bulma, listeleme, açma, kapatma ve ayarlama işlemlerini yapar. Başarılı işlemden sonra bildirim gönderir. |
-| `IBildirimServisi.cs` | Bildirim gönderme davranışını tanımlayan arayüz. |
-| `KonsolBildirimServisi.cs` | Bildirimleri konsola yazan implementasyon. |
-| `IslemSonucu.cs` | Bir işlemin başarılı olup olmadığını ve kullanıcıya gösterilecek mesajı taşır. |
+| `Program.cs` | Menüyü yönetir; senaryo listesini tutar ve seçilen senaryoyu `ISenaryo` üzerinden çalıştırır. |
+| `CihazYoneticisi.cs` | Cihaz işlemlerini yapar; başarılı işlemden sonra bildirim gönderir ve işlem geçmişine kayıt yazar. `SenaryoCalistir` metodu eklendi. |
+| `ISenaryo.cs` | Otomasyon senaryosu arayüzü (`Ad`, `Calistir`). **Yeni** |
+| `EvdenCikisSenaryosu.cs` | Evden çıkış senaryosu. **Yeni** |
+| `GeceSenaryosu.cs` | Gece senaryosu. **Yeni** |
+| `IKayitServisi.cs` | Kayıt yazma ve geçmiş okuma davranışını tanımlayan arayüz. **Yeni** |
+| `DosyaKayitServisi.cs` | Kayıtları metin dosyasına ekleyen ve okuyan implementasyon. **Yeni** |
+| `IBildirimServisi.cs`, `KonsolBildirimServisi.cs`, `IslemSonucu.cs` | Hafta 3'ten değiştirilmeden alındı. |
 | `Cihaz.cs`, `Lamba.cs`, `Klima.cs`, `GuvenlikSistemi.cs`, `IAyarlanabilir.cs`, `CihazTuru.cs` | Hafta 2'den değiştirilmeden alınan cihaz yapısı. |
 
 ## Yapı
 
 ```
 Program
- └── Menü
+ ├── Menü
+ └── List<ISenaryo>
+          ↑
+   ┌──────┴──────────┐
+EvdenCikisSenaryosu  GeceSenaryosu
 
 CihazYoneticisi
  ├── Cihazları yönetir
- └── IBildirimServisi kullanır
-          ↑
-   KonsolBildirimServisi
-
-        Cihaz (abstract)
-   ┌──────┼──────────────┐
- Lamba  Klima   GuvenlikSistemi
-   └──┬──┘
- IAyarlanabilir
+ ├── IBildirimServisi kullanır  ← KonsolBildirimServisi
+ └── IKayitServisi kullanır     ← DosyaKayitServisi
 ```
 
-## Hafta 3 Tasarım Notları
+## Hafta 4 Tasarım Notları
 
-- **`CihazYoneticisi` neden oluşturuldu?**
-  Hafta 2'de `Program` sınıfı hem menüyü yönetiyor hem cihaz listesini tutuyor hem de cihazları bulma, açma, kapatma ve ayarlama işlerini yapıyordu. Yani tek bir sınıfın birden fazla sorumluluğu vardı. `CihazYoneticisi` ile cihazlarla ilgili tüm iş mantığı tek bir sınıfta toplandı, `Program` ise yalnızca kullanıcıyla konuşan menü haline geldi. Böylece cihaz işlemleri menüden bağımsız olarak yeniden kullanılabilir ve test edilebilir hale geldi.
+- **Senaryolar neden `ISenaryo` arayüzü ile tanımlandı?**
+  `Program` hangi senaryonun çalıştığını bilmez; yalnızca `senaryo.Calistir(...)` çağırır. Yeni bir senaryo (örneğin "Eve Geliş") eklemek için `ISenaryo`'yu uygulayan yeni bir sınıf yazıp listeye eklemek yeterlidir; menü kodu değişmez (Open/Closed).
 
-- **`CihazYoneticisi` neden doğrudan `KonsolBildirimServisi`'ne bağlı değildir?**
-  `CihazYoneticisi` somut bir sınıfı değil, `IBildirimServisi` arayüzünü tanır. Bildirimin konsola mı, SMS'e mi yoksa e-postaya mı gittiğini bilmesine gerek yoktur; sadece "bildirim gönder" der. Eğer doğrudan `KonsolBildirimServisi`'ne bağlı olsaydı, SMS'e geçmek istediğimizde `CihazYoneticisi`'nin kodunu değiştirmek zorunda kalırdık. Arayüz sayesinde yeni bir bildirim yöntemi eklemek için yalnızca `IBildirimServisi`'ni uygulayan yeni bir sınıf yazmak yeterlidir.
+- **Senaryolar cihazları neden doğrudan değil, `CihazYoneticisi` üzerinden değiştiriyor?**
+  Senaryo `cihaz.Kapat()` yerine `yonetici.CihazKapat(kimlik)` çağırır. Böylece senaryo içindeki her adım için bildirim gönderilmesi ve işlem geçmişine kayıt yazılması kendiliğinden olur; bu mantık iki yerde tekrar yazılmaz.
 
-- **Bildirim servisi neden constructor üzerinden verilmektedir?**
-  `CihazYoneticisi` bildirim servisini kendi içinde `new` ile oluştursaydı, hangi servisin kullanılacağına kendisi karar verir ve o sınıfa sıkı sıkıya bağlanırdı. Servis constructor'dan dışarıdan verildiğinde (*constructor injection*) bu karar `Program`'a, yani nesneleri oluşturan yere bırakılır. Bildirim yöntemini değiştirmek için `Program.cs`'te tek bir satırı değiştirmek yeterlidir:
-  ```csharp
-  IBildirimServisi bildirimServisi = new KonsolBildirimServisi();
-  // ileride: new SmsBildirimServisi();
-  CihazYoneticisi yonetici = new CihazYoneticisi(bildirimServisi);
-  ```
-  Ayrıca constructor zorunlu olduğu için `CihazYoneticisi` bildirim servisi olmadan oluşturulamaz; nesne her zaman kullanıma hazır bir durumda başlar.
-
-- **Kullanılan SOLID prensipleri nelerdir? Kullanım amaçları nedir?**
-  - **S — Single Responsibility (Tek Sorumluluk):** Her sınıfın tek bir işi var. `Program` menüyü, `CihazYoneticisi` cihaz işlemlerini, `KonsolBildirimServisi` bildirimi ekrana yazmayı yönetir. `Lamba`, `Klima` ve `GuvenlikSistemi` yalnızca kendi durumlarını yönetir ve bildirimle ilgilenmez. *Amaç:* Bir sınıfı değiştirmek için tek bir sebep olsun, değişiklikler diğer sınıfları etkilemesin.
-  - **O — Open/Closed (Açık/Kapalı):** Sistem yeni bildirim yöntemlerine *açık*, `CihazYoneticisi` ise değişikliğe *kapalıdır*. SMS bildirimi eklemek için yeni bir sınıf yazılır, mevcut kod değiştirilmez. *Amaç:* Yeni özellik eklerken çalışan kodu bozma riskini ortadan kaldırmak.
-  - **L — Liskov Substitution (Yerine Geçme):** `IBildirimServisi` bekleyen yere onu uygulayan herhangi bir sınıf verilebilir ve program doğru çalışır. Aynı şekilde `Cihaz` bekleyen listeye `Lamba`, `Klima` veya `GuvenlikSistemi` konabilir. *Amaç:* Alt türlerin, üst türün yerine sorunsuz kullanılabilmesi.
-  - **I — Interface Segregation (Arayüz Ayrımı):** `IAyarlanabilir` yalnızca ayarlanabilen cihazlara (lamba, klima) uygulanır; güvenlik sistemi kullanmadığı bir metodu uygulamak zorunda kalmaz. `IBildirimServisi` de yalnızca tek bir metot içerir. *Amaç:* Sınıfları ihtiyaç duymadıkları metotlara bağımlı kılmamak.
-  - **D — Dependency Inversion (Bağımlılığın Tersine Çevrilmesi):** Üst seviye modül olan `CihazYoneticisi`, alt seviye bir detay olan `KonsolBildirimServisi`'ne değil, soyutlamaya (`IBildirimServisi`) bağlıdır. Somut nesne dışarıdan constructor ile verilir. *Amaç:* Sınıflar arasındaki bağımlılığı azaltmak, parçaları kolayca değiştirebilmek ve test edebilmek.
-
-## Hatalı Durumlar
-
-Aşağıdaki durumlarda kullanıcıya mesaj gösterilir, bildirim **gönderilmez** ve program çalışmaya devam eder:
-
-- Sayı olmayan veya var olmayan cihaz kimliği
-- Aynı kimlikle ikinci cihaz ekleme, boş cihaz adı, geçersiz cihaz türü
-- Ayarlanamayan cihazı (güvenlik sistemi) ayarlamaya çalışma
-- Kapalı cihazı ayarlamaya çalışma
-- Aralık dışı ayar değeri (lamba 1–100, klima 16–30)
+- **Kayıt servisi neden `IKayitServisi` arayüzü ile verildi?**
+  Hafta 3'teki bildirim servisiyle aynı mantık (Dependency Inversion): `CihazYoneticisi` kayıtların dosyaya mı, veritabanına mı gittiğini bilmez. Somut sınıf `Program`'da seçilir ve constructor ile verilir.
 
 ## Çalıştırma
 
-.NET 8 SDK ile `Hafta3` klasöründe:
+.NET 8 SDK ile `Hafta4` klasöründe:
 
 ```bash
 dotnet run

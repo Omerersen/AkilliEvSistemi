@@ -2,14 +2,17 @@ using System;
 using System.Collections.Generic;
 
 // Cihaz listesini tutar ve cihazlar üzerindeki işlemleri yönetir.
+// Başarılı her işlemden sonra bildirim gönderir ve işlem geçmişine kayıt yazar.
 public class CihazYoneticisi
 {
     private readonly List<Cihaz> _cihazlar = new List<Cihaz>();
     private readonly IBildirimServisi _bildirimServisi;
+    private readonly IKayitServisi _kayitServisi;
 
-    public CihazYoneticisi(IBildirimServisi bildirimServisi)
+    public CihazYoneticisi(IBildirimServisi bildirimServisi, IKayitServisi kayitServisi)
     {
         _bildirimServisi = bildirimServisi ?? throw new ArgumentNullException(nameof(bildirimServisi));
+        _kayitServisi = kayitServisi ?? throw new ArgumentNullException(nameof(kayitServisi));
     }
 
     // Listeyi dışarıya salt okunur verir; dışarıdan Add/Remove yapılamaz.
@@ -38,6 +41,7 @@ public class CihazYoneticisi
 
         _cihazlar.Add(cihaz);
         _bildirimServisi.BildirimGonder($"{cihaz.Ad} sisteme eklendi.");
+        _kayitServisi.Kaydet($"Cihaz eklendi: {cihaz.Ad} (Kimlik: {cihaz.Kimlik})");
         return IslemSonucu.Basari("Cihaz basariyla eklendi.");
     }
 
@@ -49,6 +53,7 @@ public class CihazYoneticisi
 
         cihaz.Ac();
         _bildirimServisi.BildirimGonder($"{cihaz.Ad} acildi.");
+        _kayitServisi.Kaydet($"Cihaz acildi: {cihaz.Ad} (Kimlik: {cihaz.Kimlik})");
         return IslemSonucu.Basari("Cihaz acildi.");
     }
 
@@ -60,6 +65,7 @@ public class CihazYoneticisi
 
         cihaz.Kapat();
         _bildirimServisi.BildirimGonder($"{cihaz.Ad} kapatildi.");
+        _kayitServisi.Kaydet($"Cihaz kapatildi: {cihaz.Ad} (Kimlik: {cihaz.Kimlik})");
         return IslemSonucu.Basari("Cihaz kapatildi.");
     }
 
@@ -81,12 +87,32 @@ public class CihazYoneticisi
         }
         catch (ArgumentOutOfRangeException ex)
         {
-            // Hata olursa bildirim gönderilmez, sadece kullanıcıya bilgi döner.
+            // Hata olursa bildirim gönderilmez ve kayıt yazılmaz, sadece kullanıcıya bilgi döner.
             return IslemSonucu.Hata($"Hata: {ex.Message} Mevcut ayar degistirilmedi.");
         }
 
-        _bildirimServisi.BildirimGonder(AyarMesajiOlustur(cihaz, deger));
+        string mesaj = AyarMesajiOlustur(cihaz, deger);
+        _bildirimServisi.BildirimGonder(mesaj);
+        _kayitServisi.Kaydet($"Cihaz ayarlandi: {mesaj}");
         return IslemSonucu.Basari("Cihaz basariyla ayarlandi.");
+    }
+
+    // Senaryo, cihazları yine bu sınıfın metotlarıyla değiştirir;
+    // böylece her adım için bildirim ve kayıt otomatik oluşur.
+    public IslemSonucu SenaryoCalistir(ISenaryo senaryo)
+    {
+        if (senaryo == null)
+            return IslemSonucu.Hata("Gecersiz senaryo!");
+
+        _kayitServisi.Kaydet($"Senaryo calistirildi: {senaryo.Ad}");
+        senaryo.Calistir(this);
+        _bildirimServisi.BildirimGonder($"{senaryo.Ad} senaryosu tamamlandi.");
+        return IslemSonucu.Basari($"{senaryo.Ad} senaryosu basariyla uygulandi.");
+    }
+
+    public IReadOnlyList<string> IslemGecmisiniGetir()
+    {
+        return _kayitServisi.KayitlariGetir();
     }
 
     private static string AyarMesajiOlustur(Cihaz cihaz, int deger)
